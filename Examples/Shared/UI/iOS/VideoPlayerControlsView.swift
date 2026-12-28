@@ -9,8 +9,8 @@ import SwiftUI
 import YBVRAppleSDK
 
 /**
- The transport bar: jump back, play, jump forward, the seek bar between its two times, and the
- volume, subtitle and audio pickers - one row on the player's glass.
+ The transport bar: jump back, play, jump forward, the seek bar between its two times, the mute
+ toggle, and the subtitle and audio pickers - one row on the player's glass.
  */
 struct VideoPlayerControlsView<Model: PlayerControlsModel>: View {
     let vm: Model
@@ -22,8 +22,9 @@ struct VideoPlayerControlsView<Model: PlayerControlsModel>: View {
     /// A picker asked for while another is still closing, opened once that one has gone.
     @State private var pendingPopover: PlayerControlsPopover?
     
-    /// The transport adopts the saved volume when it appears; the volume picker keeps it.
-    @AppStorage("volume") private var volume: Double = 0.5
+    /// Whether playback is muted. The phone's volume buttons set the level, so the player only
+    /// mutes or plays at full volume.
+    @State private var isMuted = false
     
     var body: some View {
         HStack(spacing: 16) {
@@ -35,7 +36,7 @@ struct VideoPlayerControlsView<Model: PlayerControlsModel>: View {
         .padding(.vertical, 10)
         .playerGlass(in: Capsule())
         .onAppear {
-            vm.volume = volume
+            applyMute()
         }
     }
     
@@ -99,7 +100,11 @@ struct VideoPlayerControlsView<Model: PlayerControlsModel>: View {
     @ViewBuilder
     private var pickers: some View {
         HStack(spacing: 12) {
-            pickerButton(.volume, icon: "speaker.wave.2.fill", isDisabled: false)
+            PlayerControlButton(icon: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill") {
+                isMuted.toggle()
+                applyMute()
+            }
+            .accessibilityLabel(isMuted ? "Unmute" : "Mute")
             
             pickerButton(.captions,
                          icon: "captions.bubble",
@@ -128,6 +133,10 @@ struct VideoPlayerControlsView<Model: PlayerControlsModel>: View {
                 .onAppear { presentedPopover = popover }
                 .onDisappear { popoverDidDismiss(popover) }
         }
+    }
+    
+    private func applyMute() {
+        vm.volume = isMuted ? 0 : 1
     }
     
     private func toggle(_ popover: PlayerControlsPopover) {

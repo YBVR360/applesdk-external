@@ -279,6 +279,7 @@ struct ActionBar: View {
         let title: String
         let icon: String
         var isActive: Bool = false
+        var isEnabled: Bool = true
         let perform: () -> Void
         
         var id: String { title }
@@ -323,6 +324,9 @@ struct ActionBar: View {
         }
         .buttonStyle(.plain)
         .buttonBorderShape(.capsule)
+        .disabled(!action.isEnabled)
+        .opacity(action.isEnabled ? 1 : 0.4)
         .animation(.easeInOut(duration: 0.15), value: action.isActive)
+        .animation(.easeInOut(duration: 0.15), value: action.isEnabled)
     }
 }

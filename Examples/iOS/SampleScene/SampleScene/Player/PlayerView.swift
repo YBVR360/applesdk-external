@@ -18,23 +18,14 @@ struct PlayerView: View {
     
     @State private var videoSize: CGSize = UIScreen.main.bounds.size
     
-    private var isIPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
-    
     var body: some View {
         ZStack {
             Color.black.opacity(0.95)
                 .ignoresSafeArea()
             
             ZStack(alignment: .topLeading) {
-                // The control room grid goes beside the video on a phone, below it on an iPad.
-                if !isIPad {
-                    HStack(spacing: 0) {
-                        layout
-                    }
-                } else {
-                    VStack {
-                        layout
-                    }
+                HStack(spacing: 0) {
+                    layout
                 }
             }
             
@@ -119,8 +110,7 @@ struct PlayerView: View {
                         .animation(.easeInOut(duration: 0.2), value: vm.notice.message)
                     }
                     .ignoresSafeArea(.all, edges: [.bottom, .top])
-                    .padding(.trailing, (!isIPad && vm.isMultiviewVisible && vm.controlRoomSelector != nil) ? 25 : 0 )
-                    .padding(.bottom, (isIPad && vm.isMultiviewVisible && vm.controlRoomSelector != nil) ? 25 : 0 )
+                    .padding(.trailing, (vm.isMultiviewVisible && vm.controlRoomSelector != nil) ? 32 : 0 )
                 }
         }
         
@@ -130,61 +120,32 @@ struct PlayerView: View {
     @ViewBuilder
     private var controlRoomSidePanel: some View {
         if vm.isMultiviewVisible, let selector = vm.controlRoomSelector {
-            if !isIPad {
-                HStack(spacing: 0) {
-                    Button {
-                        withAnimation {
-                            vm.isFullScreen.toggle()
-                        }
-                    } label: {
-                        Image(systemName: "chevron.right")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 25, height: 25)
-                            .foregroundStyle(Color.white)
-                            .rotationEffect(.degrees(vm.isFullScreen ? -180 : 0))
+            HStack(spacing: 0) {
+                Button {
+                    withAnimation {
+                        vm.isFullScreen.toggle()
                     }
-                    if !vm.isFullScreen {
-                        ControlRoomSelectorView(vm: selector, maxSize: vm.controlRoomMaxSize)
-                            .id(ObjectIdentifier(selector)) // Required for SwiftUI to update
-                            .transition(.move(edge: .trailing).combined(with: .blurReplace))
-                    }
+                } label: {
+                    Image(.crPanelIcon)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 24, height: 24)
+                        .padding(4)
+                        .rotationEffect(.degrees(vm.isFullScreen ? -180 : 0))
                 }
-                .frame(maxHeight: .infinity)
-                .background {
-                    Color.black.opacity(0.4)
-                        .ignoresSafeArea()
+                if !vm.isFullScreen {
+                    ControlRoomSelectorView(vm: selector, maxSize: vm.controlRoomMaxSize)
+                        .id(ObjectIdentifier(selector)) // Required for SwiftUI to update
+                        .transition(.move(edge: .trailing).combined(with: .blurReplace))
                 }
-                .padding(.leading, -25)
-                .transition(.move(edge: .trailing).combined(with: .blurReplace))
-            } else {
-                VStack(spacing: 0) {
-                    Button {
-                        withAnimation {
-                            vm.isFullScreen.toggle()
-                        }
-                    } label: {
-                        Image(systemName: "chevron.up")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 25, height: 25)
-                            .foregroundStyle(Color.white)
-                            .rotationEffect(.degrees(vm.isFullScreen ? -180 : 0))
-                    }
-                    if !vm.isFullScreen {
-                        ControlRoomSelectorView(vm: selector, maxSize: vm.controlRoomMaxSize)
-                            .id(ObjectIdentifier(selector)) // Required for SwiftUI to update
-                            .transition(.move(edge: .bottom).combined(with: .blurReplace))
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .background {
-                    Color.black.opacity(0.4)
-                        .ignoresSafeArea()
-                }
-                .padding(.top, -25)
-                .transition(.move(edge: .bottom).combined(with: .blurReplace))
             }
+            .frame(maxHeight: .infinity)
+            .background {
+                Color.black.opacity(0.4)
+                    .ignoresSafeArea()
+            }
+            .padding(.leading, -32)
+            .transition(.move(edge: .trailing).combined(with: .blurReplace))
         }
     }
     
@@ -226,7 +187,8 @@ struct PlayerView: View {
             })
         }
         if vm.isShowingImmersiveContent {
-            actions.append(.init(title: "Recenter", icon: "scope") {
+            actions.append(.init(title: "Recenter", icon: "scope",
+                                 isEnabled: vm.canRecenter) {
                 vm.recenter()
             })
         }

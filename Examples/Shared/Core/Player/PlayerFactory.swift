@@ -59,9 +59,9 @@ final class PlayerFactory {
         if analytics == nil {
             let tracker = Tracker(config: analyticsConfig, appName: appName)
             analytics = tracker
+            player.setAnalytics(analytics: tracker)
             Task {
                 await tracker.setClient(TrackerClient(config: analyticsConfig))
-                player.setAnalytics(analytics: tracker)
             }
             return
         }

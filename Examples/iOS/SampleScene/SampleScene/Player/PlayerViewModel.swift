@@ -104,6 +104,10 @@ extension PlayerViewModel {
         adoptCurrentCamera()
     }
     
+    var canRecenter: Bool {
+        player?.getSurfaceController().isCentered == false
+    }
+    
     func recenter() {
         session.recenter()
     }
